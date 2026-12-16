@@ -17,7 +17,9 @@ router = APIRouter()
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
+async def create_user(
+    user: UserCreate, db: Annotated[AsyncSession, Depends(get_db)],
+):
     result = await db.execute(
         select(models.User).where(models.User.username == user.username),
     )
@@ -50,16 +52,23 @@ async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_
 
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.User).where(models.User.id == user_id))
+    result = await db.execute(
+        select(models.User).where(models.User.id == user_id),
+    )
     user = result.scalars().first()
     if user:
         return user
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                        detail="User not found")
 
 
 @router.get("/{user_id}/posts", response_model=list[PostResponse])
-async def get_user_posts(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.User).where(models.User.id == user_id))
+async def get_user_posts(
+    user_id: int, db: Annotated[AsyncSession, Depends(get_db)],
+):
+    result = await db.execute(
+        select(models.User).where(models.User.id == user_id),
+    )
     user = result.scalars().first()
     if not user:
         raise HTTPException(
@@ -81,16 +90,21 @@ async def update_user(
     user_update: UserUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
-    result = await db.execute(select(models.User).where(models.User.id == user_id))
+    result = await db.execute(
+        select(models.User).where(models.User.id == user_id),
+    )
     user = result.scalars().first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
-    if user_update.username is not None and user_update.username != user.username:
+    if user_update.username is not None and (
+            user_update.username != user.username,
+    ):
         result = await db.execute(
-            select(models.User).where(models.User.username == user_update.username),
+            select(models.User).where(
+                models.User.username == user_update.username),
         )
         existing_user = result.scalars().first()
         if existing_user:
@@ -122,8 +136,12 @@ async def update_user(
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.User).where(models.User.id == user_id))
+async def delete_user(
+    user_id: int, db: Annotated[AsyncSession, Depends(get_db)],
+):
+    result = await db.execute(
+        select(models.User).where(models.User.id == user_id),
+    )
     user = result.scalars().first()
     if not user:
         raise HTTPException(
